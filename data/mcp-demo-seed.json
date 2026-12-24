@@ -1,0 +1,17 @@
+{
+  "patients": [
+    { "id": "CH-1042", "name": "Olivia Bennett", "age": 34, "gender": "Female", "department": "Cardiology", "type": "Outpatient", "phone": "(555) 010-2841", "status": "Active" },
+    { "id": "CH-1041", "name": "Ethan Brooks", "age": 52, "gender": "Male", "department": "Orthopedics", "type": "Inpatient", "phone": "(555) 010-3926", "status": "Active" },
+    { "id": "CH-1040", "name": "Sophia Chen", "age": 27, "gender": "Female", "department": "Pediatrics", "type": "Outpatient", "phone": "(555) 010-5174", "status": "Follow-up" },
+    { "id": "CH-1039", "name": "Noah Williams", "age": 46, "gender": "Male", "department": "Neurology", "type": "Inpatient", "phone": "(555) 010-6193", "status": "Active" },
+    { "id": "CH-1038", "name": "Ava Patel", "age": 61, "gender": "Female", "department": "General Medicine", "type": "Outpatient", "phone": "(555) 010-7215", "status": "Discharged" },
+    { "id": "CH-1037", "name": "Liam Johnson", "age": 39, "gender": "Male", "department": "Cardiology", "type": "Outpatient", "phone": "(555) 010-8342", "status": "Active" }
+  ],
+  "doctors": [
+    { "id": "DR-201", "name": "Dr. Maya Reynolds", "specialty": "Cardiologist", "department": "Cardiology", "experience": "12 years", "email": "maya.reynolds@cityhospital.example", "phone": "(555) 020-1874" },
+    { "id": "DR-202", "name": "Dr. James Carter", "specialty": "Neurologist", "department": "Neurology", "experience": "9 years", "email": "james.carter@cityhospital.example", "phone": "(555) 020-2651" },
+    { "id": "DR-203", "name": "Dr. Priya Shah", "specialty": "Pediatrician", "department": "Pediatrics", "experience": "15 years", "email": "priya.shah@cityhospital.example", "phone": "(555) 020-3827" },
+    { "id": "DR-204", "name": "Dr. Daniel Kim", "specialty": "Orthopedic surgeon", "department": "Orthopedics", "experience": "11 years", "email": "daniel.kim@cityhospital.example", "phone": "(555) 020-4493" }
+  ],
+  "appointments": []
+}
