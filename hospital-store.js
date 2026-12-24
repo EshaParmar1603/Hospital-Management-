@@ -10,13 +10,19 @@ const AGE_GROUPS = {
 const APPOINTMENT_DURATION_MINUTES = 30;
 
 export class HospitalStore {
-  constructor(filePath) {
+  constructor(filePath, initialData = null) {
     this.filePath = filePath;
-    mkdirSync(dirname(filePath), { recursive: true });
-    this.read();
+    this.memoryData = initialData ? structuredClone(initialData) : null;
+    if (filePath) {
+      mkdirSync(dirname(filePath), { recursive: true });
+      this.read();
+    } else if (!this.memoryData) {
+      throw new Error("Provide either a data file path or initial in-memory data.");
+    }
   }
 
   read() {
+    if (this.memoryData) return structuredClone(this.memoryData);
     const data = JSON.parse(readFileSync(this.filePath, "utf8"));
     if (!Array.isArray(data.patients) || !Array.isArray(data.doctors) || !Array.isArray(data.appointments)) {
       throw new Error("Hospital data must contain patients, doctors, and appointments arrays.");
@@ -25,6 +31,10 @@ export class HospitalStore {
   }
 
   write(data) {
+    if (this.memoryData) {
+      this.memoryData = structuredClone(data);
+      return;
+    }
     const temporaryPath = `${this.filePath}.${process.pid}.${randomUUID()}.tmp`;
     writeFileSync(temporaryPath, `${JSON.stringify(data, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
     renameSync(temporaryPath, this.filePath);

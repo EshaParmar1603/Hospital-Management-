@@ -1,8 +1,9 @@
 # City Hospital remote MCP demo
 
 This project includes a stateless Streamable HTTP MCP server at `POST /mcp`.
-The local server stores demo bookings in `.data/hospital.json`; Vercel stores
-them in PostgreSQL. Both are separate from the browser app's localStorage data.
+The local server stores demo bookings in `.data/hospital.json`; Vercel keeps
+them in function memory. Both are separate from the browser app's localStorage
+data.
 
 ## Run locally
 
@@ -19,14 +20,10 @@ client to use that URL. `/health` is a simple health check.
 The Vercel function is routed to `https://<your-domain>/mcp`. It requires
 PostgreSQL and bearer-key configuration:
 
-1. In the Vercel project, add the Neon Postgres integration and ensure it
-   provides `DATABASE_URL` (the function also accepts `POSTGRES_URL`).
-2. Add `MCP_API_KEY` in Vercel's Environment Variables. Use a random value at
+1. Add `MCP_API_KEY` in Vercel's Environment Variables. Use a random value at
    least 32 bytes long; do not commit it or put it in browser code.
-3. Push to the connected `main` branch and wait for Vercel to finish deploying.
-   The database tables and synthetic seed records are initialized on the first
-   MCP request.
-4. In Claude, add a custom connector with the URL
+2. Push to the connected `main` branch and wait for Vercel to finish deploying.
+3. In Claude, add a custom connector with the URL
    `https://<your-domain>/mcp`, choose API key authentication, and send the key
    as a Bearer token.
 
@@ -48,7 +45,10 @@ directly, set `HOST=0.0.0.0`, configure a 32-byte `MCP_API_KEY`, and use HTTPS.
 ## Demo-only limitations
 
 This MCP endpoint is not connected to the browser's localStorage or a real
-clinic scheduling system. The database is seeded with synthetic demo records.
-API-key authentication is shared-key access, not per-user identity/role
-authorization; there is no audit logging or healthcare compliance setup. Use
-synthetic data only. Do not use it with real patient information.
+clinic scheduling system. It uses synthetic demo records. On Vercel, bookings
+exist only in a function instance's memory: a cold start, redeployment, or
+another serverless instance can lose or not see them, so double-booking checks
+are not reliable across instances. API-key authentication is shared-key access,
+not per-user identity/role authorization; there is no audit logging or
+healthcare compliance setup. Use synthetic data only. Do not use it for real
+appointments or patient information.

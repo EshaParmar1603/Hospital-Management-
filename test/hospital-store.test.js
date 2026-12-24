@@ -73,3 +73,24 @@ test("booking requires existing records and a timezone-qualified future date", (
     appointmentDatetime: "2030-02-31T10:00:00Z",
   }), /explicit timezone/);
 });
+
+test("in-memory store keeps bookings on its instance without mutating its seed data", () => {
+  const seed = {
+    patients: [{ id: "P-1", name: "Alex Demo", age: 34, department: "Cardiology" }],
+    doctors: [{ id: "D-1", name: "Dr. Demo", specialty: "Cardiology", department: "Cardiology" }],
+    appointments: [],
+  };
+  const store = new HospitalStore(null, seed);
+  const appointmentTime = new Date(Date.now() + 60 * 60_000);
+  appointmentTime.setSeconds(0, 0);
+
+  store.bookAppointment({
+    patientId: "P-1",
+    doctorId: "D-1",
+    appointmentDatetime: appointmentTime.toISOString(),
+  });
+
+  assert.equal(store.searchAppointments({ doctorId: "D-1" }).length, 1);
+  assert.equal(new HospitalStore(null, seed).searchAppointments({ doctorId: "D-1" }).length, 0);
+  assert.equal(seed.appointments.length, 0);
+});

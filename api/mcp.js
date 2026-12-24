@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
-import { PostgresHospitalStore } from "../postgres-store.js";
+import seedData from "../data/mcp-demo-seed.json" with { type: "json" };
+import { HospitalStore } from "../hospital-store.js";
 import { createMcpServer } from "../mcp-tools.js";
 
 export const config = { maxDuration: 30 };
@@ -24,16 +25,8 @@ function authorized(req, res) {
   return true;
 }
 
-async function getStore() {
-  const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
-  if (!connectionString) throw new Error("Set DATABASE_URL or POSTGRES_URL in Vercel project environment variables.");
-  if (!store) store = new PostgresHospitalStore(connectionString);
-  try {
-    await store.initialize();
-  } catch (error) {
-    store = undefined;
-    throw error;
-  }
+function getStore() {
+  if (!store) store = new HospitalStore(null, seedData);
   return store;
 }
 
