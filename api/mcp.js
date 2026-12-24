@@ -44,12 +44,6 @@ export default async function handler(req, res) {
     const hospitalStore = await getStore();
     server = createMcpServer(hospitalStore);
     transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-    if (isEventStreamRequest) {
-      res.once("close", () => {
-        transport.close().catch((error) => console.error("Could not close MCP event stream:", error.message));
-        server.close().catch((error) => console.error("Could not close MCP server:", error.message));
-      });
-    }
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (error) {

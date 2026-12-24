@@ -55,12 +55,6 @@ app.all("/mcp", authenticate, async (req, res) => {
 
   const server = createMcpServer(store);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  if (isEventStreamRequest) {
-    res.once("close", () => {
-      transport.close().catch((error) => console.error("Could not close MCP event stream:", error.message));
-      server.close().catch((error) => console.error("Could not close MCP server:", error.message));
-    });
-  }
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
