@@ -40,6 +40,9 @@ export default async function handler(req, res) {
   let transport;
   let server;
   const isEventStreamRequest = req.method === "GET";
+  if (isEventStreamRequest && !req.headers.accept?.includes("text/event-stream")) {
+    req.headers.accept = "text/event-stream";
+  }
   try {
     const hospitalStore = await getStore();
     server = createMcpServer(hospitalStore);
