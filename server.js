@@ -7,7 +7,7 @@ import express from "express";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { HospitalStore } from "./hospital-store.js";
-import { createMcpServer } from "./mcp-tools.js";
+import { createMcpServer, respondToEventStreamRequest } from "./mcp-tools.js";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const host = process.env.HOST || "127.0.0.1";
@@ -48,16 +48,13 @@ function authenticate(req, res, next) {
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.all("/mcp", authenticate, async (req, res) => {
-  if (req.method !== "POST" && req.method !== "GET") {
+  if (req.method === "GET") return respondToEventStreamRequest(res);
+  if (req.method !== "POST") {
     return res.status(405).json({ error: "Only GET and POST are supported for this MCP endpoint." });
   }
 
   const server = createMcpServer(store);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  const isEventStreamRequest = req.method === "GET";
-  if (isEventStreamRequest && !req.headers.accept?.includes("text/event-stream")) {
-    req.headers.accept = "text/event-stream";
-  }
   if (isEventStreamRequest) {
     res.once("close", () => {
       transport.close().catch((error) => console.error("Could not close MCP event stream:", error.message));
@@ -77,10 +74,8 @@ app.all("/mcp", authenticate, async (req, res) => {
       });
     }
   } finally {
-    if (!isEventStreamRequest) {
-      await transport.close();
-      await server.close();
-    }
+    await transport.close();
+    await server.close();
   }
 });
 

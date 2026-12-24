@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import seedData from "../data/mcp-demo-seed.json" with { type: "json" };
 import { HospitalStore } from "../hospital-store.js";
-import { createMcpServer } from "../mcp-tools.js";
+import { createMcpServer, respondToEventStreamRequest } from "../mcp-tools.js";
 
 export const config = { maxDuration: 30 };
 
@@ -33,16 +33,13 @@ function getStore() {
 
 export default async function handler(req, res) {
   if (!authorized(req, res)) return;
-  if (req.method !== "POST" && req.method !== "GET") {
+  if (req.method === "GET") return respondToEventStreamRequest(res);
+  if (req.method !== "POST") {
     return res.status(405).json({ error: "Only GET and POST are supported for this MCP endpoint." });
   }
 
   let transport;
   let server;
-  const isEventStreamRequest = req.method === "GET";
-  if (isEventStreamRequest && !req.headers.accept?.includes("text/event-stream")) {
-    req.headers.accept = "text/event-stream";
-  }
   try {
     const hospitalStore = await getStore();
     server = createMcpServer(hospitalStore);
@@ -65,9 +62,7 @@ export default async function handler(req, res) {
       });
     }
   } finally {
-    if (!isEventStreamRequest) {
-      if (transport) await transport.close();
-      if (server) await server.close();
-    }
+    if (transport) await transport.close();
+    if (server) await server.close();
   }
 }

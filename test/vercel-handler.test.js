@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import handler from "../api/mcp.js";
+import { respondToEventStreamRequest } from "../mcp-tools.js";
 
 const originalApiKey = process.env.MCP_API_KEY;
 
@@ -23,6 +24,28 @@ function createResponse() {
     },
   };
 }
+
+test("event-stream GET responds immediately without requiring an Accept header", () => {
+  const response = {
+    headers: {},
+    statusCode: 0,
+    body: "",
+    writeHead(statusCode, headers) {
+      this.statusCode = statusCode;
+      this.headers = headers;
+      return this;
+    },
+    end(body) {
+      this.body = body;
+    },
+  };
+
+  respondToEventStreamRequest(response);
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["Content-Type"], "text/event-stream");
+  assert.equal(response.body, ": connected\n\n");
+});
 
 test("Vercel MCP route allows the public demo mode but rejects a configured short key", async () => {
   delete process.env.MCP_API_KEY;
