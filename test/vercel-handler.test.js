@@ -27,12 +27,12 @@ function createResponse() {
 test("Vercel MCP route allows the public demo mode but rejects a configured short key", async () => {
   delete process.env.MCP_API_KEY;
   const publicDemoResponse = createResponse();
-  await handler({ method: "GET", headers: {} }, publicDemoResponse);
+  await handler({ method: "DELETE", headers: {} }, publicDemoResponse);
   assert.equal(publicDemoResponse.statusCode, 405);
 
   process.env.MCP_API_KEY = "too-short";
   const shortKeyResponse = createResponse();
-  await handler({ method: "GET", headers: {} }, shortKeyResponse);
+  await handler({ method: "DELETE", headers: {} }, shortKeyResponse);
   assert.equal(shortKeyResponse.statusCode, 503);
 });
 

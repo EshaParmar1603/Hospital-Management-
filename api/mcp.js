@@ -33,16 +33,23 @@ function getStore() {
 
 export default async function handler(req, res) {
   if (!authorized(req, res)) return;
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Only POST is supported for this stateless MCP endpoint." });
+  if (req.method !== "POST" && req.method !== "GET") {
+    return res.status(405).json({ error: "Only GET and POST are supported for this MCP endpoint." });
   }
 
   let transport;
   let server;
+  const isEventStreamRequest = req.method === "GET";
   try {
     const hospitalStore = await getStore();
     server = createMcpServer(hospitalStore);
     transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+    if (isEventStreamRequest) {
+      res.once("close", () => {
+        transport.close().catch((error) => console.error("Could not close MCP event stream:", error.message));
+        server.close().catch((error) => console.error("Could not close MCP server:", error.message));
+      });
+    }
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (error) {
@@ -55,7 +62,9 @@ export default async function handler(req, res) {
       });
     }
   } finally {
-    if (transport) await transport.close();
-    if (server) await server.close();
+    if (!isEventStreamRequest) {
+      if (transport) await transport.close();
+      if (server) await server.close();
+    }
   }
 }

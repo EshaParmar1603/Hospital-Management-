@@ -48,12 +48,19 @@ function authenticate(req, res, next) {
 
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.all("/mcp", authenticate, async (req, res) => {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Only POST is supported for this stateless MCP endpoint." });
+  if (req.method !== "POST" && req.method !== "GET") {
+    return res.status(405).json({ error: "Only GET and POST are supported for this MCP endpoint." });
   }
 
   const server = createMcpServer(store);
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  const isEventStreamRequest = req.method === "GET";
+  if (isEventStreamRequest) {
+    res.once("close", () => {
+      transport.close().catch((error) => console.error("Could not close MCP event stream:", error.message));
+      server.close().catch((error) => console.error("Could not close MCP server:", error.message));
+    });
+  }
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
@@ -67,8 +74,10 @@ app.all("/mcp", authenticate, async (req, res) => {
       });
     }
   } finally {
-    await transport.close();
-    await server.close();
+    if (!isEventStreamRequest) {
+      await transport.close();
+      await server.close();
+    }
   }
 });
 
