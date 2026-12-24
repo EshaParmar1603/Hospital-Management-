@@ -20,12 +20,13 @@ client to use that URL. `/health` is a simple health check.
 The Vercel function is routed to `https://<your-domain>/mcp`. It requires
 PostgreSQL and bearer-key configuration:
 
-1. Add `MCP_API_KEY` in Vercel's Environment Variables. Use a random value at
-   least 32 bytes long; do not commit it or put it in browser code.
-2. Push to the connected `main` branch and wait for Vercel to finish deploying.
-3. In Claude, add a custom connector with the URL
-   `https://<your-domain>/mcp`, choose API key authentication, and send the key
-   as a Bearer token.
+1. Push to the connected `main` branch and wait for Vercel to finish deploying.
+2. In Claude, add a custom connector with the URL `https://<your-domain>/mcp`
+   and choose no sign-in.
+
+For optional access control, set `MCP_API_KEY` in Vercel to a random value at
+least 32 bytes long. Then configure Claude to send it as a Bearer token. Never
+commit the key or put it in browser code.
 
 `/health` is an unauthenticated health check. For local use, `npm start` serves
 `http://127.0.0.1:3000/mcp` without a key. To expose the standalone Node server
@@ -44,8 +45,9 @@ directly, set `HOST=0.0.0.0`, configure a 32-byte `MCP_API_KEY`, and use HTTPS.
 
 ## Demo-only limitations
 
-This MCP endpoint is not connected to the browser's localStorage or a real
-clinic scheduling system. It uses synthetic demo records. On Vercel, bookings
+This MCP endpoint is public when `MCP_API_KEY` is unset; it uses only synthetic
+demo records and must not be used with real patient information. It is not
+connected to the browser's localStorage or a real clinic scheduling system. On Vercel, bookings
 exist only in a function instance's memory: a cold start, redeployment, or
 another serverless instance can lose or not see them, so double-booking checks
 are not reliable across instances. API-key authentication is shared-key access,

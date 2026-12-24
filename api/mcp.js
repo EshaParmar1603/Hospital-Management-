@@ -10,7 +10,8 @@ let store;
 
 function authorized(req, res) {
   const apiKey = process.env.MCP_API_KEY;
-  if (!apiKey || Buffer.byteLength(apiKey) < 32) {
+  if (!apiKey) return true;
+  if (Buffer.byteLength(apiKey) < 32) {
     res.status(503).json({ error: "MCP_API_KEY must be configured with at least 32 bytes." });
     return false;
   }
