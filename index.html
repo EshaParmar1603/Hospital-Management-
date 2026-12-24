@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <title>City Hospital | Care, connected</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="City Hospital home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+          <span class="brand-copy"><strong>city<span>hospital</span></strong><small>CARE, CONNECTED</small></span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-view="dashboard"><span class="nav-icon">◫</span>Overview</button>
+          <button class="nav-item" data-view="patients"><span class="nav-icon">♙</span>Patients<span class="nav-count" id="patientNavCount">0</span></button>
+          <button class="nav-item" data-view="doctors"><span class="nav-icon">✚</span>Doctors</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="help-card">
+            <div class="help-icon">✳</div>
+            <strong>Need a hand?</strong>
+            <p>Your care team is here to help you get started.</p>
+            <a href="mailto:support@cityhospital.example">Contact support <span>↗</span></a>
+          </div>
+          <div class="profile">
+            <div class="avatar avatar-admin">AM</div>
+            <div class="profile-copy"><strong>Alex Morgan</strong><small>Hospital admin</small></div>
+            <span class="profile-menu" aria-hidden="true">···</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
+          <div class="breadcrumbs">City Hospital <span>/</span> <strong id="breadcrumbCurrent">Overview</strong></div>
+          <div class="top-actions">
+            <span class="today-label" id="todayLabel"></span>
+            <button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button>
+            <div class="avatar avatar-admin top-avatar">AM</div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="view active" id="dashboardView">
+            <div class="welcome-row">
+              <div>
+                <div class="eyebrow"><span class="live-dot"></span> HOSPITAL AT A GLANCE</div>
+                <h1>Good morning, Alex <span class="wave">✦</span></h1>
+                <p class="page-subtitle">Here’s what’s happening at City Hospital today.</p>
+              </div>
+              <button class="button button-primary" data-action="add-patient"><span class="plus">+</span> Add patient</button>
+            </div>
+
+            <div class="stat-grid">
+              <article class="stat-card">
+                <div class="stat-top"><span>Total patients</span><span class="stat-icon patient-icon">♙</span></div>
+                <div class="stat-value" id="totalPatients">0</div>
+                <div class="stat-note"><span class="trend-up">↑</span> Patient records in the system</div>
+                <div class="mini-chart chart-blue"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>Medical team</span><span class="stat-icon doctor-icon">✚</span></div>
+                <div class="stat-value" id="totalDoctors">0</div>
+                <div class="stat-note"><span class="trend-up">●</span> Doctors on your directory</div>
+                <div class="mini-chart chart-green"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>Inpatients</span><span class="stat-icon inpatient-icon">⌂</span></div>
+                <div class="stat-value" id="inpatientCount">0</div>
+                <div class="stat-note"><span class="neutral-mark">↗</span> Currently admitted</div>
+                <div class="mini-chart chart-purple"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </article>
+              <article class="stat-card">
+                <div class="stat-top"><span>Outpatients</span><span class="stat-icon outpatient-icon">♡</span></div>
+                <div class="stat-value" id="outpatientCount">0</div>
+                <div class="stat-note"><span class="neutral-mark">↗</span> Registered for care</div>
+                <div class="mini-chart chart-orange"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </article>
+            </div>
+
+            <div class="content-grid">
+              <section class="panel patient-panel">
+                <div class="panel-heading">
+                  <div><h2>Recent patients</h2><p>Your latest patient records</p></div>
+                  <button class="text-button" data-view="patients">View all <span>→</span></button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Patient</th><th>Patient ID</th><th>Department</th><th>Type</th><th>Status</th></tr></thead>
+                    <tbody id="recentPatients"></tbody>
+                  </table>
+                  <div class="empty-state hidden" id="recentEmpty">No patient records yet. Add a patient to get started.</div>
+                </div>
+              </section>
+              <section class="panel care-team-panel">
+                <div class="panel-heading">
+                  <div><h2>Your care team</h2><p>Meet the people behind the care</p></div>
+                  <button class="text-button" data-view="doctors">View all <span>→</span></button>
+                </div>
+                <div class="team-list" id="teamPreview"></div>
+                <div class="empty-state hidden" id="teamEmpty">Add doctors to build your care team.</div>
+              </section>
+            </div>
+            <p class="privacy-note"><span>ⓘ</span> Demo records are stored in this browser only. Do not enter real patient information.</p>
+          </section>
+
+          <section class="view" id="patientsView">
+            <div class="page-heading-row">
+              <div><div class="eyebrow">CARE DIRECTORY</div><h1>Patients</h1><p class="page-subtitle">Manage patient records and care details.</p></div>
+              <button class="button button-primary" data-action="add-patient"><span class="plus">+</span> Add patient</button>
+            </div>
+            <section class="panel directory-panel">
+              <div class="directory-toolbar">
+                <div><h2>All patients <span class="result-count" id="patientResultCount">0</span></h2><p>Search and manage patient records</p></div>
+                <div class="toolbar-controls">
+                  <label class="search-box"><span>⌕</span><input id="patientSearch" type="search" placeholder="Search patients..." aria-label="Search patients" /></label>
+                  <select id="patientTypeFilter" aria-label="Filter by patient type"><option value="">All patient types</option><option>Inpatient</option><option>Outpatient</option></select>
+                </div>
+              </div>
+              <div class="table-wrap directory-table">
+                <table>
+                  <thead><tr><th>Patient</th><th>Patient ID</th><th>Age / Gender</th><th>Department</th><th>Type</th><th>Contact</th><th></th></tr></thead>
+                  <tbody id="patientsTable"></tbody>
+                </table>
+                <div class="empty-state hidden" id="patientsEmpty"></div>
+              </div>
+            </section>
+            <p class="privacy-note"><span>ⓘ</span> Demo records are stored in this browser only. Do not enter real patient information.</p>
+          </section>
+
+          <section class="view" id="doctorsView">
+            <div class="page-heading-row">
+              <div><div class="eyebrow">CARE DIRECTORY</div><h1>Doctors</h1><p class="page-subtitle">Meet the specialists caring for your community.</p></div>
+              <button class="button button-primary" data-action="add-doctor"><span class="plus">+</span> Add doctor</button>
+            </div>
+            <div class="doctor-toolbar">
+              <div><h2>Medical team <span class="result-count" id="doctorResultCount">0</span></h2><p>Find doctors and manage their profiles</p></div>
+              <div class="toolbar-controls">
+                <label class="search-box"><span>⌕</span><input id="doctorSearch" type="search" placeholder="Search doctors..." aria-label="Search doctors" /></label>
+                <select id="doctorDepartmentFilter" aria-label="Filter by department"><option value="">All departments</option></select>
+              </div>
+            </div>
+            <div class="doctor-grid" id="doctorsGrid"></div>
+            <div class="panel empty-state hidden doctors-empty" id="doctorsEmpty"></div>
+            <p class="privacy-note"><span>ⓘ</span> Demo directory data is stored in this browser only.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="modalBackdrop">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-heading"><div><div class="eyebrow">CITY HOSPITAL</div><h2 id="modalTitle">Add patient</h2><p id="modalDescription">Enter the details below to create a record.</p></div><button class="modal-close" id="modalClose" aria-label="Close dialog">×</button></div>
+        <form id="recordForm">
+          <div id="formFields" class="form-grid"></div>
+          <div class="form-error hidden" id="formError" role="alert"></div>
+          <div class="modal-footer"><button type="button" class="button button-quiet" id="cancelModal">Cancel</button><button type="submit" class="button button-primary" id="saveRecord">Save record</button></div>
+        </form>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
