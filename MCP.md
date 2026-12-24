@@ -1,9 +1,8 @@
 # City Hospital remote MCP demo
 
 This project includes a stateless Streamable HTTP MCP server at `POST /mcp`.
-It initializes its store from `data/mcp-demo-seed.json` into `.data/hospital.json`;
-this file is separate
-from the browser app's localStorage demo data.
+The local server stores demo bookings in `.data/hospital.json`; Vercel stores
+them in PostgreSQL. Both are separate from the browser app's localStorage data.
 
 ## Run locally
 
@@ -15,13 +14,25 @@ npm start
 The server listens on `http://127.0.0.1:3000/mcp` by default. Configure your MCP
 client to use that URL. `/health` is a simple health check.
 
-## Remote hosting
+## Deploy to Vercel and connect Claude
 
-Set `HOST=0.0.0.0`, `PORT` as needed, and a strong `MCP_API_KEY` in the hosting
-environment. Remote binds without an `MCP_API_KEY` of at least 32 bytes are refused at startup. MCP
-requests must include `Authorization: Bearer <MCP_API_KEY>`. Put the service
-behind HTTPS; do not put the key in source control or expose it in browser code.
-`HOSPITAL_DATA_FILE` can point to a persistent writable JSON file.
+The Vercel function is routed to `https://<your-domain>/mcp`. It requires
+PostgreSQL and bearer-key configuration:
+
+1. In the Vercel project, add the Neon Postgres integration and ensure it
+   provides `DATABASE_URL` (the function also accepts `POSTGRES_URL`).
+2. Add `MCP_API_KEY` in Vercel's Environment Variables. Use a random value at
+   least 32 bytes long; do not commit it or put it in browser code.
+3. Push to the connected `main` branch and wait for Vercel to finish deploying.
+   The database tables and synthetic seed records are initialized on the first
+   MCP request.
+4. In Claude, add a custom connector with the URL
+   `https://<your-domain>/mcp`, choose API key authentication, and send the key
+   as a Bearer token.
+
+`/health` is an unauthenticated health check. For local use, `npm start` serves
+`http://127.0.0.1:3000/mcp` without a key. To expose the standalone Node server
+directly, set `HOST=0.0.0.0`, configure a 32-byte `MCP_API_KEY`, and use HTTPS.
 
 ## Tools
 
@@ -36,9 +47,8 @@ behind HTTPS; do not put the key in source control or expose it in browser code.
 
 ## Demo-only limitations
 
-This MCP endpoint is not connected to the browser's localStorage, a real clinic
-scheduling system, or a production database. The JSON file is intended for a
-single-process demo and does not provide production-grade concurrent writes,
-identity/role authorization, audit logging, or healthcare compliance controls.
-Use synthetic data only. Do not deploy it with real patient information; connect
-it to an appropriately secured and compliant backend before any real use.
+This MCP endpoint is not connected to the browser's localStorage or a real
+clinic scheduling system. The database is seeded with synthetic demo records.
+API-key authentication is shared-key access, not per-user identity/role
+authorization; there is no audit logging or healthcare compliance setup. Use
+synthetic data only. Do not use it with real patient information.
